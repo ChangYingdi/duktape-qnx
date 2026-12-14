@@ -1,0 +1,7 @@
+### FATALTEST slog2 handler proof (/usr/local/bin/duk-fatal-test)
+rc=134 (non-zero/abort expected)
+FATALTEST heap created (budget 262144 bytes), running allocation bomb
+DUKTAPE-FATAL (slog2+stderr): uncaught: 'alloc failed'
+Abort (core dumped) 
+FATALTEST RESULT: PASS (handler fired, process aborted)
+### FATALTEST done

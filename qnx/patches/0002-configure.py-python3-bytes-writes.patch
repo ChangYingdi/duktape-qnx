@@ -1,0 +1,35 @@
+--- a/tools/configure.py
++++ b/tools/configure.py
+@@ -93,24 +94,26 @@
+     with open(src, 'rb') as f_in:
+         for line in f_in:
+             for k in keys:
+-                line = line.replace(k, rules[k])
++                kb = k.encode('utf-8') if isinstance(k, str) else k
++                vb = rules[k].encode('utf-8') if isinstance(rules[k], str) else rules[k]
++                line = line.replace(kb, vb)
+             res.append(line)
+     with open(dst, 'wb') as f_out:
+-        f_out.write(''.join(res))
++        f_out.write(b''.join(res))
+ 
+ def copy_and_cquote(src, dst):
+     with open(src, 'rb') as f_in:
+         with open(dst, 'wb') as f_out:
+-            f_out.write('/*\n')
++            f_out.write(b'/*\n')
+             for line in f_in:
+                 line = line.decode('utf-8')
+-                f_out.write(' *  ')
++                f_out.write(b' *  ')
+                 for c in line:
+                     if (ord(c) >= 0x20 and ord(c) <= 0x7e) or (c in '\x0a'):
+                         f_out.write(c.encode('ascii'))
+                     else:
+-                        f_out.write('\\u%04x' % ord(c))
+-            f_out.write(' */\n')
++                        f_out.write(('\\u%04x' % ord(c)).encode('ascii'))
++            f_out.write(b' */\n')
+ 
+ def read_file(src, strip_last_nl=False):
+     with open(src, 'rb') as f:

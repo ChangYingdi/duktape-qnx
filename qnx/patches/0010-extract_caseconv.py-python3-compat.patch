@@ -1,0 +1,120 @@
+--- a/tools/extract_caseconv.py
++++ b/tools/extract_caseconv.py
+@@ -25,6 +25,20 @@
+ 
+ import dukutil
+ 
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
++
+ class UnicodeData:
+     """Read UnicodeData.txt into an internal representation."""
+ 
+@@ -34,7 +48,7 @@
+ 
+     def read_unicode_data(self, filename):
+         res = []
+-        f = open(filename, 'rb')
++        f = open(filename, 'r')
+         for line in f:
+             if line.startswith('#'):
+                 continue
+@@ -51,7 +65,7 @@
+         def mycmp(a,b):
+             return cmp(long(a[0], 16), long(b[0], 16))
+ 
+-        res.sort(cmp=mycmp)
++        res.sort(key=functools.cmp_to_key(mycmp))
+         return res
+ 
+ class SpecialCasing:
+@@ -63,7 +77,7 @@
+ 
+     def read_special_casing_data(self, filename):
+         res = []
+-        f = open(filename, 'rb')
++        f = open(filename, 'r')
+         for line in f:
+             try:
+                 idx = line.index('#')
+@@ -148,14 +162,14 @@
+     """Remove ASCII case conversion parts (handled by C fast path)."""
+ 
+     for i in xrange(128):
+-        if convmap.has_key(i):
++        if (i in convmap):
+             del convmap[i]
+ 
+ def scan_range_with_skip(convmap, start_idx, skip):
+     """Scan for a range of continuous case conversion with a certain 'skip'."""
+ 
+     conv_i = start_idx
+-    if not convmap.has_key(conv_i):
++    if not (conv_i in convmap):
+         return None, None, None
+     elif len(convmap[conv_i]) > 1:
+         return None, None, None
+@@ -169,7 +183,7 @@
+         new_i = conv_i + skip
+         new_o = conv_o + skip
+ 
+-        if not convmap.has_key(new_i):
++        if not (new_i in convmap):
+             break
+         if len(convmap[new_i]) > 1:
+             break
+@@ -284,15 +298,15 @@
+         del convmap[i]
+ 
+     for t in singles:
+-        print '- singles: ' + repr(t)
++        print('- singles: ' + repr(t))
+ 
+     for t in multis:
+-        print '- multis: ' + repr(t)
++        print('- multis: ' + repr(t))
+ 
+-    print '- range mappings: %d' % len(ranges)
+-    print '- single character mappings: %d' % len(singles)
+-    print '- complex mappings (1:n): %d' % len(multis)
+-    print '- remaining (should be zero): %d' % len(convmap.keys())
++    print('- range mappings: %d' % len(ranges))
++    print('- single character mappings: %d' % len(singles))
++    print('- complex mappings (1:n): %d' % len(multis))
++    print('- remaining (should be zero): %d' % len(convmap.keys()))
+ 
+     # XXX: opportunities for diff encoding skip=3 ranges?
+     prev = None
+@@ -301,9 +315,9 @@
+         if t[3] != 3:
+             continue
+         if prev is not None:
+-            print '- %d %d' % (t[0] - prev[0], t[1] - prev[1])
++            print('- %d %d' % (t[0] - prev[0], t[1] - prev[1]))
+         else:
+-            print '- start: %d %d' % (t[0], t[1])
++            print('- start: %d %d' % (t[0], t[1]))
+         prev = t
+ 
+     # Bit packed encoding.
+@@ -358,7 +372,7 @@
+ 
+         for cp in xrange(65536):
+             res_cp = cp  # default to as is
+-            if convmap.has_key(cp):
++            if (cp in convmap):
+                 tmp = convmap[cp]
+                 if len(tmp) == 1:
+                     # If multiple codepoints from input, ignore.
+

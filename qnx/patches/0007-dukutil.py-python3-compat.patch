@@ -1,0 +1,42 @@
+--- a/tools/dukutil.py
++++ b/tools/dukutil.py
+@@ -6,6 +6,20 @@
+ import datetime
+ import json
+ 
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
++
+ class BitEncoder:
+     "Bitstream encoder."
+ 
+@@ -76,7 +90,7 @@
+         nbits = len(self._bits)
+         while (nbits % 8) != 0:
+             nbits += 1
+-        return nbits / 8
++        return nbits // 8
+ 
+     def getBytes(self):
+         "Get current bitstream as a byte sequence, padded with zero bits."
+@@ -256,7 +270,7 @@
+             skip = 256 * DUK__STRHASH_BLOCKSIZE + DUK__STRHASH_BLOCKSIZE
+ 
+         res = duk_util_hashbytes(x, 0, DUK__STRHASH_SHORTSTRING, str_seed, big_endian)
+-        off = DUK__STRHASH_SHORTSTRING + (skip * (res % 256)) / 256
++        off = DUK__STRHASH_SHORTSTRING + (skip * (res % 256)) // 256
+ 
+         while off < len(x):
+             left = len(x) - off
+

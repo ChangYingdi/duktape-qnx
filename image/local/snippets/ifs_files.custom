@@ -1,0 +1,34 @@
+# local/snippets/ifs_files.custom
+# Duktape phase-2 payload in the IFS: the small items (duk CLI, smoke
+# scripts, master verification script). The 9.1 MB API test subset lives
+# in the data partition and is linked in at the bottom of this file.
+
+[uid=0 gid=0 dperms=755 type=dir] /usr/local
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/bin
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/share
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/share/duktape
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/share/duktape/smoke
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/lib
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/lib/duktape
+
+[uid=0 gid=0 perms=755] /usr/local/bin/duk=/path/to/duktape-qnx/build/duk
+[uid=0 gid=0 perms=755] /usr/local/bin/run-duktape-verification.sh=/path/to/duktape-qnx/qnx/run-duktape-verification.sh
+
+# Phase-3 payload: demo app + slog2 fatal-handler proof (small files,
+# still far below the 20 MB IFS cap together with the phase-2 payload).
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/share/duktape/demo
+[uid=0 gid=0 dperms=755 type=dir] /usr/local/share/duktape/fataltest
+[uid=0 gid=0 perms=755] /usr/local/bin/duk-fatal-test=/path/to/duktape-qnx/build/duk-fatal-test
+[uid=0 gid=0 perms=755] /usr/local/bin/run-phase3-demo.sh=/path/to/duktape-qnx/qnx/run-phase3-demo.sh
+[uid=0 gid=0 perms=755] /usr/local/share/duktape/demo/run-demo.sh=/path/to/duktape-qnx/qnx/demo/run-demo.sh
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/demo/rules.js=/path/to/duktape-qnx/qnx/demo/rules.js
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/demo/sensors.js=/path/to/duktape-qnx/qnx/demo/sensors.js
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/demo/controller.js=/path/to/duktape-qnx/qnx/demo/controller.js
+[uid=0 gid=0 perms=755] /usr/local/share/duktape/fataltest/run-fatal-test.sh=/path/to/duktape-qnx/qnx/extras/qnx-slog-fatal/run-fatal-test.sh
+[uid=0 gid=0 perms=755] /usr/local/share/duktape/smoke/run-smoke.sh=/path/to/duktape-qnx/qnx/smoke/run-smoke.sh
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/smoke/01-version.js=/path/to/duktape-qnx/qnx/smoke/01-version.js
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/smoke/02-arith.js=/path/to/duktape-qnx/qnx/smoke/02-arith.js
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/smoke/03-array-json.js=/path/to/duktape-qnx/qnx/smoke/03-array-json.js
+[uid=0 gid=0 perms=644] /usr/local/share/duktape/smoke/04-date.js=/path/to/duktape-qnx/qnx/smoke/04-date.js
+
+[type=link] /usr/local/lib/duktape/apitests=/data/usr/local/lib/duktape/apitests

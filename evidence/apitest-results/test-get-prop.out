@@ -1,0 +1,91 @@
+*** test_getprop_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj[123] -> rc=1, result='123val'
+arr.nonexistent -> rc=0, result='undefined'
+arr[2] -> rc=1, result='quux'
+arr.length -> rc=1, result='3'
+'test_string'[5] -> rc=1, result='s'
+'test_string'.length -> rc=1, result='11'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getprop_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getprop_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getprop_d (duk_safe_call)
+Math.PI is 3.141593
+configuration setting present, value: setting value
+final top: 3
+==> rc=0, result='undefined'
+*** test_getprop_e (duk_safe_call)
+==> rc=1, result='TypeError: cannot read property 'foo' of null'
+*** test_getpropstring_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj['123'] -> rc=1, result='123val'
+arr.nonexistent -> rc=0, result='undefined'
+arr['2'] -> rc=1, result='quux'
+arr.length -> rc=1, result='3'
+'test_string'['5'] -> rc=1, result='s'
+'test_string'.length -> rc=1, result='11'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropstring_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropstring_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropindex_a (duk_safe_call)
+obj[31337] -> rc=0, result='undefined'
+obj[123] -> rc=1, result='123val'
+arr[31337] -> rc=0, result='undefined'
+arr[2] -> rc=1, result='quux'
+'test_string'[5] -> rc=1, result='s'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropindex_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropindex_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getproplstring_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj['123'] -> rc=1, result='123val'
+obj['nul<NUL>key'] -> rc=1, result='nulval'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getproplstring_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getproplstring_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropliteral_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj['123'] -> rc=1, result='123val'
+arr.nonexistent -> rc=0, result='undefined'
+arr['2'] -> rc=1, result='quux'
+arr.length -> rc=1, result='3'
+'test_string'['5'] -> rc=1, result='s'
+'test_string'.length -> rc=1, result='11'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropliteral_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropliteral_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropheapptr_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj.undefined -> rc=1, result='undefinedval'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropheapptr_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropheapptr_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropheapptr_d (duk_safe_call)
+toString() called
+obj.foo -> rc=1, result='fooval'
+final top: 3
+==> rc=0, result='undefined'

@@ -1,0 +1,18 @@
+*** test_plain (duk_safe_call)
+duk_buffer_to_string: 'abcdefghijklmnop'
+duk_buffer_to_string: ''
+final top: 2
+==> rc=0, result='undefined'
+*** test_view (duk_safe_call)
+duk_buffer_to_string: 'ccccddddeeee'
+final top: 1
+==> rc=0, result='undefined'
+*** test_unbacked_view (duk_safe_call)
+duk_buffer_to_string: 'abcdefghijklmnop'
+==> rc=1, result='TypeError: buffer required, found [object Uint32Array] (stack index 1)'
+*** test_invalid_type (duk_safe_call)
+==> rc=1, result='TypeError: buffer required, found true (stack index 0)'
+*** test_invalid_index1 (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -1'
+*** test_invalid_index2 (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'

@@ -1,0 +1,44 @@
+### DEMO coldstore (duk + rules.js + sensors.js + controller.js)
+rc=0
+=== COLDSTORE DEMO on Duktape 20700 (ll u nl p2 a8 x64 qnx gcc) ===
+device=coldstore-1 rules={"device": "coldstore-1","tempFanOnC": 8.0,"tempHeaterOnC": 2.0,"humidityDehumOnPct": 85,"vibrationAlarmMmS": 4.5,"tempAlarmHighC": 12.0}
+t=00 temp=4.6C hum=80% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=01 temp=5.5C hum=80% vib=1.2mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=02 temp=5.9C hum=84% vib=0.7mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=03 temp=6.3C hum=81% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=04 temp=7.1C hum=80% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=05 temp=7.3C hum=83% vib=1.2mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+>> t=6 FAN -> ON (temp 8.6C vs fan-on 8C)
+>> t=6 DEHUMIDIFIER -> ON (humidity 88% vs 85%)
+t=06 temp=8.6C hum=88% vib=1.2mm/s door=OPEN | fan=ON heater=off dehum=ON alarm=ok
+>> t=7 FAN -> OFF (temp 7.2C vs fan-on 8C)
+>> t=7 DEHUMIDIFIER -> OFF (humidity 79% vs 85%)
+t=07 temp=7.2C hum=79% vib=0.7mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=08 temp=6.9C hum=76% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=09 temp=6.4C hum=74% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=10 temp=5.2C hum=71% vib=1.3mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=11 temp=4.8C hum=68% vib=1.0mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=12 temp=3.8C hum=69% vib=0.6mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=13 temp=3.0C hum=64% vib=0.6mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=14 temp=2.7C hum=61% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+>> t=15 HEATER -> ON (temp 1.9C vs heater-on 2C)
+t=15 temp=1.9C hum=62% vib=0.8mm/s door=shut | fan=off heater=ON dehum=off alarm=ok
+>> t=16 HEATER -> OFF (temp 2.1C vs heater-on 2C)
+t=16 temp=2.1C hum=61% vib=0.8mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+!! t=17 ALARM raised: vibration 6 mm/s
+t=17 temp=4.7C hum=61% vib=6.0mm/s door=shut | fan=off heater=off dehum=off alarm=ALARM
+>> t=18 FAN -> ON (temp 8.7C vs fan-on 8C)
+t=18 temp=8.7C hum=71% vib=6.6mm/s door=OPEN | fan=ON heater=off dehum=off alarm=ALARM
+t=19 temp=10.5C hum=60% vib=5.7mm/s door=shut | fan=ON heater=off dehum=off alarm=ALARM
+t=20 temp=13.9C hum=60% vib=5.4mm/s door=shut | fan=ON heater=off dehum=off alarm=ALARM
+>> t=21 FAN -> OFF (temp 3.5C vs fan-on 8C)
+!! t=21 ALARM cleared
+t=21 temp=3.5C hum=60% vib=1.2mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=22 temp=5.0C hum=62% vib=0.7mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=23 temp=5.4C hum=61% vib=0.6mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+--- summary after 24 ticks ---
+fan_ticks=4 heater_ticks=1 dehum_ticks=1 alarm_ticks=4 state_changes=8
+max_temp=13.9C max_vibration=6.6mm/s
+STATUS_JSON {"device":"coldstore-1","ticks":24,"alarmTicks":4,"maxTempC":13.9,"engine":"duktape-20700","env":"ll u nl p2 a8 x64 qnx gcc"}
+=== COLDSTORE DEMO DONE ===
+### DEMO done

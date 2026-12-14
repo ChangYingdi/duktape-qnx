@@ -1,0 +1,10 @@
+*** test_encode (duk_safe_call)
+base64 encode: Zm9v
+top after: 2
+==> rc=0, result='undefined'
+*** test_decode (duk_safe_call)
+base64 decode: test string
+top after: 2
+==> rc=0, result='undefined'
+*** test_decode_invalid_char (duk_safe_call)
+==> rc=1, result='TypeError: base64 decode failed'

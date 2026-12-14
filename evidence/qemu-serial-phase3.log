@@ -1,0 +1,757 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+---> Starting slogger2
+---> Starting PCI Services
+---> Starting fsevmgr
+---> Starting devb
+# ---> Mounting file systems
+Path=0 - Intel 82371SB
+ target=0 lun=0     Direct-Access(0) -          QEMU HARDDISK    Rev: 2.5+
+Path=1 - Intel 82371SB
+ target=0 lun=0            CD-ROM(5) - QEMU     QEMU DVD-ROM     Rev: 2.5+
+---> Mounting file systems
+---> Starting Networking
+if_up: tries exhausted
+ifconfig: interface vtnet0 does not exist
+no valid interfaces found
+---> Starting sshd
+Memory fault (core dumped) 
+---> Starting misc
+DUKTAPE AUTORUN START
+=== DUKTAPE VERIFICATION START ===
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- smoke ---
+### SMOKE repl-stdin
+rc=0
+((o) Duktape 2.7.0 (03d4d72-dirty)
+duk> REPL_OK 42
+= undefined
+duk> = undefined
+Cleaning up...
+### SMOKE 01-version (absolute path)
+rc=0
+Duktape.version=20700
+Duktape.env=ll u nl p2 a8 x64 qnx gcc
+SMOKE version OK
+### SMOKE 02-arith (absolute path)
+rc=0
+1+2=3
+fact(10)=3628800
+Math.sqrt(2)=1.4142135623730951
+0.1+0.2=0.30000000000000004
+1e21=1e+21
+SMOKE arith OK
+### SMOKE 03-array-json (absolute path)
+rc=0
+map=1,4,9,16,25
+filter=1,3,5
+reduce=15
+json={"os":"qnx","n":42,"arr":[1,"two",true]}
+roundtrip=true
+SMOKE array-json OK
+### SMOKE 04-date (absolute path)
+rc=0
+Date.now()=1796071476339
+now>0: true
+epoch iso=1970-01-01T00:00:00.000Z
+iso=2024-01-01T00:00:00.000Z
+utcYear=2024
+utcMonth=0
+tzOffsetMin=0
+SMOKE date OK
+### SMOKE 01-version (relative path, cwd=/usr/local/share/duktape/smoke)
+rc=0
+Duktape.version=20700
+Duktape.env=ll u nl p2 a8 x64 qnx gcc
+SMOKE version OK
+### SMOKE done
+--- api tests ---
+### APITEST test-base64
+rc=0
+*** test_encode (duk_safe_call)
+base64 encode: Zm9v
+top after: 2
+==> rc=0, result='undefined'
+*** test_decode (duk_safe_call)
+base64 decode: test string
+top after: 2
+==> rc=0, result='undefined'
+*** test_decode_invalid_char (duk_safe_call)
+==> rc=1, result='TypeError: base64 decode failed'
+### APITEST test-buffer-to-string
+rc=0
+*** test_plain (duk_safe_call)
+duk_buffer_to_string: 'abcdefghijklmnop'
+duk_buffer_to_string: ''
+final top: 2
+==> rc=0, result='undefined'
+*** test_view (duk_safe_call)
+duk_buffer_to_string: 'ccccddddeeee'
+final top: 1
+==> rc=0, result='undefined'
+*** test_unbacked_view (duk_safe_call)
+duk_buffer_to_string: 'abcdefghijklmnop'
+==> rc=1, result='TypeError: buffer required, found [object Uint32Array] (stack index 1)'
+*** test_invalid_type (duk_safe_call)
+==> rc=1, result='TypeError: buffer required, found true (stack index 0)'
+*** test_invalid_index1 (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -1'
+*** test_invalid_index2 (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+### APITEST test-buffer-zeroed
+rc=0
+fixed: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+dynamic: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+### APITEST test-call
+rc=0
+*** test_1 (duk_safe_call)
+this binding: 'undefined'
+result=33
+final top: 0
+==> rc=0, result='undefined'
+*** test_2 (duk_safe_call)
+this binding: 'undefined'
+==> rc=1, result='TypeError: argument 2 is not a number'
+### APITEST test-call-method
+rc=0
+*** test_1 (duk_safe_call)
+this binding: 'my this binding'
+result=33
+final top: 0
+==> rc=0, result='undefined'
+*** test_2 (duk_safe_call)
+this binding: 'my this binding'
+==> rc=1, result='TypeError: argument 2 is not a number'
+### APITEST test-check-type
+rc=0
+stack[0] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[1] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[2] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[3] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[4] --> DUK_TYPE_NUMBER=1 DUK_TYPE_NONE=0
+stack[5] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[6] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[7] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[8] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[9] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[10] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[11] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=0
+stack[12] --> DUK_TYPE_NUMBER=0 DUK_TYPE_NONE=1
+### APITEST test-compile
+rc=0
+*** test_program (duk_safe_call)
+program
+program result: 123.000000
+final top: 0
+==> rc=0, result='undefined'
+*** test_eval (duk_safe_call)
+eval result: 5.000000
+final top: 0
+==> rc=0, result='undefined'
+*** test_function (duk_safe_call)
+function result: 11.000000
+final top: 0
+==> rc=0, result='undefined'
+*** test_syntax_error (duk_safe_call)
+compile result: SyntaxError: invalid object literal (line 3, end of input) (rc=1)
+final top: 0
+==> rc=0, result='undefined'
+*** test_constructable_and_name (duk_safe_call)
+hello
+function
+is object: 1
+final top: 1
+==> rc=0, result='undefined'
+### APITEST test-compile-string
+rc=0
+*** test_string (duk_safe_call)
+program code
+return value is: '123'
+myFile.js
+return value is: '234'
+compile rc=0
+program code
+return value is: '123'
+compile rc=0
+myFile.js
+return value is: '234'
+compile rc=1 -> SyntaxError: invalid object literal (line 1, end of input)
+top: 0
+==> rc=0, result='undefined'
+*** test_lstring (duk_safe_call)
+program code
+return value is: '123'
+myFile.js
+return value is: '234'
+compile rc=0
+program code
+return value is: '123'
+compile rc=0
+myFile.js
+return value is: '234'
+compile rc=1 -> SyntaxError: invalid object literal (line 1, end of input)
+top: 0
+==> rc=0, result='undefined'
+### APITEST test-concat
+rc=0
+result: foo123true
+### APITEST test-def-prop
+rc=0
+*** test_value_only (duk_safe_call)
+top before: 4
+top after: 2
+"my_key" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+final top: 2
+==> rc=0, result='undefined'
+*** test_value_redefine (duk_safe_call)
+top before: 4
+top after: 2
+"my_key" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+top before: 4
+top after: 2
+"my_key" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+top before: 4
+==> rc=1, result='TypeError: not configurable'
+*** test_value_attr_combinations (duk_safe_call)
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+"my_key_0" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:true,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+"my_key_3" {value:123,writable:true,enumerable:true,configurable:false} no-getter no-setter
+"my_key_4" {value:123,writable:false,enumerable:false,configurable:true} no-getter no-setter
+"my_key_5" {value:123,writable:true,enumerable:false,configurable:true} no-getter no-setter
+"my_key_6" {value:123,writable:false,enumerable:true,configurable:true} no-getter no-setter
+"my_key_7" {value:123,writable:true,enumerable:true,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_value_attr_presence (duk_safe_call)
+"my_key_1" {value:123,writable:true,enumerable:true,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:321,writable:false,enumerable:false,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:321,writable:true,enumerable:false,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:321,writable:true,enumerable:true,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_setget_only (duk_safe_call)
+"my_key_1" {get:{_func:true},set:undefined,enumerable:false,configurable:false} getter no-setter
+"my_key_1" {get:{_func:true},set:undefined,enumerable:false,configurable:false} getter no-setter
+"my_key_2" {get:undefined,set:{_func:true},enumerable:false,configurable:true} no-getter setter
+"my_key_1" {get:{_func:true},set:undefined,enumerable:false,configurable:false} getter no-setter
+"my_key_2" {get:undefined,set:{_func:true},enumerable:false,configurable:true} no-getter setter
+"my_key_3" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} getter setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_value_and_setget (duk_safe_call)
+==> rc=1, result='TypeError: invalid descriptor'
+*** test_writable_and_set (duk_safe_call)
+==> rc=1, result='TypeError: invalid descriptor'
+*** test_setget_undefined (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} getter setter
+"my_key_1" {get:undefined,set:{_func:true},enumerable:false,configurable:true} no-getter setter
+"my_key_1" {get:undefined,set:undefined,enumerable:false,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_getter_nonobject (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} getter setter
+==> rc=1, result='TypeError: unexpected type'
+*** test_setter_nonobject (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} getter setter
+==> rc=1, result='TypeError: unexpected type'
+*** test_getter_noncallable (duk_safe_call)
+==> rc=1, result='TypeError: not callable'
+*** test_setter_noncallable (duk_safe_call)
+==> rc=1, result='TypeError: not callable'
+*** test_setget_lightfunc (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} func func
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_nonextensible (duk_safe_call)
+==> rc=1, result='TypeError: not extensible'
+*** test_force_nonextensible (duk_safe_call)
+"my_key_1" {value:321,writable:false,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_configurable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_configurable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_enumerable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_enumerable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_writable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_writable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:true,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_value (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_value (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:321,writable:false,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_getter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_getter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} getter func
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_setter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_setter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_data2accessor (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_data2accessor (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:true,configurable:false} getter setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_accessor2data (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+==> rc=1, result='TypeError: not configurable'
+*** test_force_accessor2data (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+"my_key_1" {value:321,writable:true,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_array_smaller (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:true,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_array_smaller (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:true,enumerable:false,configurable:false} no-getter no-setter
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:1,writable:true,enumerable:false,configurable:false} no-getter no-setter
+json: ["foo"]
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_array_smaller_nonwritablelength (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_array_smaller_nonwritablelength (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:1,writable:false,enumerable:false,configurable:false} no-getter no-setter
+json: ["foo"]
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_nondeletable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+my_key_1 present: 1
+==> rc=1, result='TypeError: not configurable'
+*** test_force_nondeletable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+my_key_1 present: 1
+my_key_1 present: 0
+final top: 1
+==> rc=0, result='undefined'
+*** test_key_coercion (duk_safe_call)
+json result: {"123":"integer key"}
+final top: 1
+==> rc=0, result='undefined'
+### APITEST test-error
+rc=0
+*** test_range_error (duk_pcall)
+==> rc=1
+ToString(error): RangeError: range error: 123
+name: RangeError
+message: range error: 123
+code: undefined
+fileName is a string: 1
+lineNumber: 98
+isNative: undefined
+*** test_arbitrary_code (duk_pcall)
+==> rc=1
+ToString(error): Error: arbitrary error code
+name: Error
+message: arbitrary error code
+code: undefined
+fileName is a string: 1
+lineNumber: 109
+isNative: undefined
+*** test_null_message (duk_pcall)
+==> rc=1
+ToString(error): TypeError: 6
+name: TypeError
+message: 6
+code: undefined
+fileName is a string: 1
+lineNumber: 121
+isNative: undefined
+*** test_vararg (duk_pcall)
+==> rc=1
+ToString(error): RangeError: my error 123 234 foobar
+name: RangeError
+message: my error 123 234 foobar
+code: undefined
+fileName is a string: 1
+lineNumber: 132
+isNative: undefined
+*** test_error_return (duk_pcall)
+==> rc=1
+ToString(error): URIError: invalid argument uri
+name: URIError
+message: invalid argument uri
+code: undefined
+fileName is a string: 1
+lineNumber: 159
+isNative: undefined
+*** test_error_va_return (duk_pcall)
+==> rc=1
+ToString(error): RangeError: my error 123 234 foobar
+name: RangeError
+message: my error 123 234 foobar
+code: undefined
+fileName is a string: 1
+lineNumber: 139
+isNative: undefined
+### APITEST test-eval
+rc=0
+Hello world!
+return value is: 123.000000
+adder(123, 234) -> 357.000000
+Hello world!
+return value is: 123 (rc=0)
+return value is: Error: eval error (rc=1)
+return value is: SyntaxError: invalid object literal (line 1, end of input) (rc=1)
+top=0
+doing eval
+top=0
+doing peval
+rc=0
+top=0
+rc=1
+top: 0
+### APITEST test-get-int
+rc=0
+top: 18
+index 0: value 0
+index 1: value 0
+index 2: value 0
+index 3: value 0
+index 4: value 0
+index 5: value 0
+index 6: value DUK_INT_MIN
+index 7: value DUK_INT_MIN
+index 8: value -3
+index 9: value 0
+index 10: value 0
+index 11: value 3
+index 12: value 123456789
+index 13: value DUK_INT_MAX
+index 14: value DUK_INT_MAX
+index 15: value DUK_INT_MAX
+index 16: value 0
+index 17: value 0
+index 18: value 0
+### APITEST test-get-now
+rc=0
+timestamp is between [2010-01-01,2030-01-01[: yes
+### APITEST test-get-number
+rc=0
+top: 14
+index 0: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 1: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 2: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 3: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 4: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 5: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 6: number -inf, FP_NAN=0, FP_INFINITE=1, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=1
+index 7: number -123456789.000000, FP_NAN=0, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=1, signbit=1
+index 8: number -0.000000, FP_NAN=0, FP_INFINITE=0, FP_ZERO=1, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=1
+index 9: number 0.000000, FP_NAN=0, FP_INFINITE=0, FP_ZERO=1, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 10: number 123456789.000000, FP_NAN=0, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=1, signbit=0
+index 11: number inf, FP_NAN=0, FP_INFINITE=1, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 12: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 13: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+index 14: number nan, FP_NAN=1, FP_INFINITE=0, FP_ZERO=0, FP_SUBNORMAL=0, FP_NORMAL=0, signbit=0
+### APITEST test-get-prop
+rc=0
+*** test_getprop_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj[123] -> rc=1, result='123val'
+arr.nonexistent -> rc=0, result='undefined'
+arr[2] -> rc=1, result='quux'
+arr.length -> rc=1, result='3'
+'test_string'[5] -> rc=1, result='s'
+'test_string'.length -> rc=1, result='11'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getprop_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getprop_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getprop_d (duk_safe_call)
+Math.PI is 3.141593
+configuration setting present, value: setting value
+final top: 3
+==> rc=0, result='undefined'
+*** test_getprop_e (duk_safe_call)
+==> rc=1, result='TypeError: cannot read property 'foo' of null'
+*** test_getpropstring_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj['123'] -> rc=1, result='123val'
+arr.nonexistent -> rc=0, result='undefined'
+arr['2'] -> rc=1, result='quux'
+arr.length -> rc=1, result='3'
+'test_string'['5'] -> rc=1, result='s'
+'test_string'.length -> rc=1, result='11'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropstring_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropstring_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropindex_a (duk_safe_call)
+obj[31337] -> rc=0, result='undefined'
+obj[123] -> rc=1, result='123val'
+arr[31337] -> rc=0, result='undefined'
+arr[2] -> rc=1, result='quux'
+'test_string'[5] -> rc=1, result='s'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropindex_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropindex_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getproplstring_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj['123'] -> rc=1, result='123val'
+obj['nul<NUL>key'] -> rc=1, result='nulval'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getproplstring_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getproplstring_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropliteral_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj['123'] -> rc=1, result='123val'
+arr.nonexistent -> rc=0, result='undefined'
+arr['2'] -> rc=1, result='quux'
+arr.length -> rc=1, result='3'
+'test_string'['5'] -> rc=1, result='s'
+'test_string'.length -> rc=1, result='11'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropliteral_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropliteral_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropheapptr_a (duk_safe_call)
+obj.foo -> rc=1, result='fooval'
+obj.nonexistent -> rc=0, result='undefined'
+obj.undefined -> rc=1, result='undefinedval'
+final top: 3
+==> rc=0, result='undefined'
+*** test_getpropheapptr_b (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index 234'
+*** test_getpropheapptr_c (duk_safe_call)
+==> rc=1, result='RangeError: invalid stack index -2147483648'
+*** test_getpropheapptr_d (duk_safe_call)
+toString() called
+obj.foo -> rc=1, result='fooval'
+final top: 3
+==> rc=0, result='undefined'
+### APITEST test-get-string
+rc=0
+*** test_get_string (duk_safe_call)
+top: 10
+index 0: null
+index 1: null
+index 2: null
+index 3: null
+index 4: []
+index 5: [66 6f 6f]
+index 6: [66 6f 6f]
+index 7: [e1 88 b4 78 79 7a]
+index 8: null
+index 9: null
+index 10: null
+==> rc=0, result='undefined'
+*** test_get_lstring (duk_safe_call)
+top: 10
+index 0: length 0: null
+index 0: null
+index 1: length 0: null
+index 1: null
+index 2: length 0: null
+index 2: null
+index 3: length 0: null
+index 3: null
+index 4: length 0: []
+index 4: []
+index 5: length 3: [66 6f 6f]
+index 5: [66 6f 6f]
+index 6: length 7: [66 6f 6f]
+index 6: [66 6f 6f]
+index 7: length 6: [e1 88 b4 78 79 7a]
+index 7: [e1 88 b4 78 79 7a]
+index 8: length 0: null
+index 8: null
+index 9: length 0: null
+index 9: null
+index 10: length 0: null
+index 10: null
+==> rc=0, result='undefined'
+### APITEST test-json
+rc=0
+*** test_encode (duk_safe_call)
+json encode: {"foo":123,"bar":"quux"}
+top after: 2
+==> rc=0, result='undefined'
+*** test_encode_apidoc (duk_safe_call)
+JSON encoded: {"meaningOfLife":42}
+top after: 0
+==> rc=0, result='undefined'
+*** test_decode (duk_safe_call)
+json decode, result.foo=bar
+top after: 3
+==> rc=0, result='undefined'
+*** test_decode_apidoc (duk_safe_call)
+JSON decoded meaningOfLife is: 42
+top after: 0
+==> rc=0, result='undefined'
+*** test_decode_error (duk_safe_call)
+ret: 1
+SyntaxError: invalid json (at offset N)
+top after: 0
+==> rc=0, result='undefined'
+### APITEST test-pcall
+rc=0
+rc=0, result='21'
+top after pop: 0
+rc=1, result='Error: my error'
+top after pop: 0
+final top: 0
+### APITEST done
+=== DUKTAPE VERIFICATION END ===
+DUKTAPE AUTORUN DONE
+DUKTAPE PHASE3 AUTORUN START
+=== DUKTAPE PHASE3 DEMO START ===
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64
+--- demo app: coldstore controller ---
+### DEMO coldstore (duk + rules.js + sensors.js + controller.js)
+rc=0
+=== COLDSTORE DEMO on Duktape 20700 (ll u nl p2 a8 x64 qnx gcc) ===
+device=coldstore-1 rules={"device": "coldstore-1","tempFanOnC": 8.0,"tempHeaterOnC": 2.0,"humidityDehumOnPct": 85,"vibrationAlarmMmS": 4.5,"tempAlarmHighC": 12.0}
+t=00 temp=4.6C hum=80% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=01 temp=5.5C hum=80% vib=1.2mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=02 temp=5.9C hum=84% vib=0.7mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=03 temp=6.3C hum=81% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=04 temp=7.1C hum=80% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=05 temp=7.3C hum=83% vib=1.2mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+>> t=6 FAN -> ON (temp 8.6C vs fan-on 8C)
+>> t=6 DEHUMIDIFIER -> ON (humidity 88% vs 85%)
+t=06 temp=8.6C hum=88% vib=1.2mm/s door=OPEN | fan=ON heater=off dehum=ON alarm=ok
+>> t=7 FAN -> OFF (temp 7.2C vs fan-on 8C)
+>> t=7 DEHUMIDIFIER -> OFF (humidity 79% vs 85%)
+t=07 temp=7.2C hum=79% vib=0.7mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=08 temp=6.9C hum=76% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=09 temp=6.4C hum=74% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=10 temp=5.2C hum=71% vib=1.3mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=11 temp=4.8C hum=68% vib=1.0mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=12 temp=3.8C hum=69% vib=0.6mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=13 temp=3.0C hum=64% vib=0.6mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=14 temp=2.7C hum=61% vib=1.1mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+>> t=15 HEATER -> ON (temp 1.9C vs heater-on 2C)
+t=15 temp=1.9C hum=62% vib=0.8mm/s door=shut | fan=off heater=ON dehum=off alarm=ok
+>> t=16 HEATER -> OFF (temp 2.1C vs heater-on 2C)
+t=16 temp=2.1C hum=61% vib=0.8mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+!! t=17 ALARM raised: vibration 6 mm/s
+t=17 temp=4.7C hum=61% vib=6.0mm/s door=shut | fan=off heater=off dehum=off alarm=ALARM
+>> t=18 FAN -> ON (temp 8.7C vs fan-on 8C)
+t=18 temp=8.7C hum=71% vib=6.6mm/s door=OPEN | fan=ON heater=off dehum=off alarm=ALARM
+t=19 temp=10.5C hum=60% vib=5.7mm/s door=shut | fan=ON heater=off dehum=off alarm=ALARM
+t=20 temp=13.9C hum=60% vib=5.4mm/s door=shut | fan=ON heater=off dehum=off alarm=ALARM
+>> t=21 FAN -> OFF (temp 3.5C vs fan-on 8C)
+!! t=21 ALARM cleared
+t=21 temp=3.5C hum=60% vib=1.2mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=22 temp=5.0C hum=62% vib=0.7mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+t=23 temp=5.4C hum=61% vib=0.6mm/s door=shut | fan=off heater=off dehum=off alarm=ok
+--- summary after 24 ticks ---
+fan_ticks=4 heater_ticks=1 dehum_ticks=1 alarm_ticks=4 state_changes=8
+max_temp=13.9C max_vibration=6.6mm/s
+STATUS_JSON {"device":"coldstore-1","ticks":24,"alarmTicks":4,"maxTempC":13.9,"engine":"duktape-20700","env":"ll u nl p2 a8 x64 qnx gcc"}
+=== COLDSTORE DEMO DONE ===
+### DEMO done
+--- slog2 fatal handler proof ---
+### FATALTEST slog2 handler proof (/usr/local/bin/duk-fatal-test)
+rc=134 (non-zero/abort expected)
+FATALTEST heap created (budget 262144 bytes), running allocation bomb
+DUKTAPE-FATAL (slog2+stderr): uncaught: 'alloc failed'
+Abort (core dumped) 
+FATALTEST RESULT: PASS (handler fired, process aborted)
+### FATALTEST done
+=== DUKTAPE PHASE3 DEMO END ===
+DUKTAPE PHASE3 AUTORUN DONE
+
+To exit QEMU, type <ctrl>a x
+
+[?7hProcess count:21
+Startup complete
+QNX noname 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64

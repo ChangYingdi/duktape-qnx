@@ -1,0 +1,39 @@
+*** test_get_string (duk_safe_call)
+top: 10
+index 0: null
+index 1: null
+index 2: null
+index 3: null
+index 4: []
+index 5: [66 6f 6f]
+index 6: [66 6f 6f]
+index 7: [e1 88 b4 78 79 7a]
+index 8: null
+index 9: null
+index 10: null
+==> rc=0, result='undefined'
+*** test_get_lstring (duk_safe_call)
+top: 10
+index 0: length 0: null
+index 0: null
+index 1: length 0: null
+index 1: null
+index 2: length 0: null
+index 2: null
+index 3: length 0: null
+index 3: null
+index 4: length 0: []
+index 4: []
+index 5: length 3: [66 6f 6f]
+index 5: [66 6f 6f]
+index 6: length 7: [66 6f 6f]
+index 6: [66 6f 6f]
+index 7: length 6: [e1 88 b4 78 79 7a]
+index 7: [e1 88 b4 78 79 7a]
+index 8: length 0: null
+index 8: null
+index 9: length 0: null
+index 9: null
+index 10: length 0: null
+index 10: null
+==> rc=0, result='undefined'

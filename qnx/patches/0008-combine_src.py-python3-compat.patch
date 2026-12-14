@@ -1,0 +1,42 @@
+--- a/tools/combine_src.py
++++ b/tools/combine_src.py
+@@ -46,6 +46,20 @@
+ 
+ import logging
+ import sys
++
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
+ logging.basicConfig(level=logging.INFO, stream=sys.stdout, format='%(name)-21s %(levelname)-7s %(message)s')
+ logger = logging.getLogger('combine_src.py')
+ logger.setLevel(logging.INFO)
+@@ -126,7 +140,7 @@
+             # reliable #undef's (though maybe duplicates) at
+             # the end.
+             #logger.debug('UNDEFINED: %s' % repr(m.group(1)))
+-            if defined.has_key(m.group(1)):
++            if (m.group(1) in defined):
+                 del defined[m.group(1)]
+ 
+     # Undefine anything that seems to be left defined.  This not a 100%
+@@ -197,7 +211,7 @@
+                 emit(line)  # keep as is
+                 continue
+ 
+-            if included.has_key(incpath):
++            if (incpath in included):
+                 # We suppress duplicate includes, both internal and
+                 # external, based on the assumption that includes are
+                 # not behind #if defined() checks.  This is the case for
+

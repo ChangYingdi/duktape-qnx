@@ -1,0 +1,19 @@
+--- a/tools/configure.py
++++ b/tools/configure.py
+@@ -54,6 +54,7 @@
+     try:
+         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+         ret = proc.communicate(input=input)
++        ret = (ret[0].decode('utf-8'), ret[1].decode('utf-8'))
+         if print_stdout:
+             sys.stdout.write(ret[0])
+             sys.stdout.flush()
+@@ -536,7 +539,7 @@
+       + glob.glob(os.path.join(srcdir, '*.h')) \
+       + glob.glob(os.path.join(srcdir, '*.h.in'))
+     )
+-    with open(os.path.join(tempdir, 'duk_used_stridx_bidx_defs.json.tmp'), 'wb') as f:
++    with open(os.path.join(tempdir, 'duk_used_stridx_bidx_defs.json.tmp'), 'w') as f:
+         f.write(res)
+ 
+     # Create a duk_config.h.

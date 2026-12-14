@@ -1,0 +1,35 @@
+--- a/tools/prepare_unicode_data.py
++++ b/tools/prepare_unicode_data.py
+@@ -8,6 +8,20 @@
+ import sys
+ import optparse
+ 
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
++
+ def main():
+     parser = optparse.OptionParser()
+     parser.add_option('--unicode-data', dest='unicode_data')
+@@ -18,8 +32,8 @@
+     assert(opts.unicode_data is not None)
+     assert(opts.output is not None)
+ 
+-    f_in = open(opts.unicode_data, 'rb')
+-    f_out = open(opts.output, 'wb')
++    f_in = open(opts.unicode_data, 'r')
++    f_out = open(opts.output, 'w')
+     while True:
+         line = f_in.readline()
+         if line == '' or line == '\n':
+

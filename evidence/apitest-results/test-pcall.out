@@ -1,0 +1,5 @@
+rc=0, result='21'
+top after pop: 0
+rc=1, result='Error: my error'
+top after pop: 0
+final top: 0

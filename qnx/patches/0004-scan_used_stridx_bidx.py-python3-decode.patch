@@ -1,0 +1,12 @@
+--- a/tools/scan_used_stridx_bidx.py
++++ b/tools/scan_used_stridx_bidx.py
+@@ -28,7 +28,7 @@
+ 
+     for fn in sys.argv[1:]:
+         with open(fn, 'rb') as f:
+-            d = f.read()
++            d = f.read().decode('utf-8', 'replace')
+             for m in re.finditer(re_str_stridx, d):
+                 str_defs[m.group(1)] = True
+             for m in re.finditer(re_str_heap, d):
+

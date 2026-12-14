@@ -1,0 +1,363 @@
+--- a/tools/genconfig.py
++++ b/tools/genconfig.py
+@@ -17,6 +17,20 @@
+ 
+ import logging
+ import sys
++
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
+ logging.basicConfig(level=logging.INFO, stream=sys.stdout, format='%(name)-21s %(levelname)-7s %(message)s')
+ logger = logging.getLogger('genconfig.py')
+ logger.setLevel(logging.INFO)
+@@ -184,10 +198,10 @@
+         if not isinstance(lines, list):
+             raise Exception('Snippet constructor must be a list (not e.g. a string): %s' % repr(lines))
+         for line in lines:
+-            if isinstance(line, str):
++            if isinstance(line, bytes):
++                self.lines.append(line.decode('utf-8'))
++            elif isinstance(line, str):
+                 self.lines.append(line)
+-            elif isinstance(line, unicode):
+-                self.lines.append(line.encode('utf-8'))
+             else:
+                 raise Exception('invalid line: %r' % line)
+         self.provides = {}
+@@ -234,7 +248,7 @@
+                     elif m[:7] == 'DUK_USE':
+                         # DUK_USE_xxx are internal and they should not be 'requirements'
+                         pass
+-                    elif self.provides.has_key(m):
++                    elif (m in self.provides):
+                         # Snippet provides it's own require; omit
+                         pass
+                     else:
+@@ -243,7 +257,7 @@
+ 
+     def fromFile(cls, filename):
+         lines = []
+-        with open(filename, 'rb') as f:
++        with open(filename, 'r') as f:
+             for line in f:
+                 if line[-1] == '\n':
+                     line = line[:-1]
+@@ -378,13 +392,13 @@
+         to_add = []
+ 
+         for k in sn.requires.keys():
+-            if assumed_provides.has_key(k):
++            if (k in assumed_provides):
+                 continue
+ 
+             found = False
+             for sn2 in snlist:
+-                if sn2.provides.has_key(k):
+-                    if not graph.has_key(sn):
++                if (k in sn2.provides):
++                    if not (sn in graph):
+                         graph[sn] = []
+                     graph[sn].append(sn2)
+                     found = True  # at least one other node provides 'k'
+@@ -399,7 +413,7 @@
+ 
+                 sn_req = None
+                 for sn2 in helper_snippets:
+-                    if sn2.provides.has_key(k):
++                    if (k in sn2.provides):
+                         sn_req = sn2
+                         break
+                 if sn_req is None:
+@@ -409,7 +423,7 @@
+                 # Snippet may have further unresolved provides; add recursively
+                 to_add.append(sn_req)
+ 
+-                if not graph.has_key(sn):
++                if not (sn in graph):
+                     graph[sn] = []
+                 graph[sn].append(sn_req)
+ 
+@@ -430,12 +444,12 @@
+     while keepgoing:
+         keepgoing = False
+         for sn in snlist:
+-            if handled.has_key(sn):
++            if (sn in handled):
+                 continue
+ 
+             success = True
+             for dep in graph.get(sn, []):
+-                if not handled.has_key(dep):
++                if not (dep in handled):
+                     success = False
+             if success:
+                 snippets.insert(idx_deps, sn)
+@@ -448,7 +462,7 @@
+ 
+     # XXX: detect and handle loops cleanly
+     for sn in snlist:
+-        if handled.has_key(sn):
++        if (sn in handled):
+             continue
+         logger.debug('UNHANDLED KEY')
+         logger.debug('PROVIDES: %r' % sn.provides)
+@@ -472,7 +486,7 @@
+         for k in sn.provides.keys():
+             emitted_provides[k] = True
+         for k in sn.requires.keys():
+-            if not emitted_provides.has_key(k):
++            if not (k in emitted_provides):
+                 # XXX: conditional warning, happens in some normal cases
+                 logger.warning('define %r required, not provided so far' % k)
+                 pass
+@@ -503,8 +517,8 @@
+         root, ext = os.path.splitext(fn)
+         if not root.startswith('DUK_USE_') or ext != '.yaml':
+             continue
+-        with open(os.path.join(dirname, fn), 'rb') as f:
+-            doc = yaml.load(f)
++        with open(os.path.join(dirname, fn), 'r') as f:
++            doc = yaml.load(f, Loader=yaml.SafeLoader)
+             if doc.get('example', False):
+                 continue
+             if doc.get('unimplemented', False):
+@@ -520,8 +534,7 @@
+ 
+             use_defs[doc['define']] = doc
+ 
+-    keys = use_defs.keys()
+-    keys.sort()
++    keys = sorted(use_defs.keys())
+     for k in keys:
+         use_defs_list.append(use_defs[k])
+ 
+@@ -534,8 +547,8 @@
+         root, ext = os.path.splitext(fn)
+         if not root.startswith('DUK_OPT_') or ext != '.yaml':
+             continue
+-        with open(os.path.join(dirname, fn), 'rb') as f:
+-            doc = yaml.load(f)
++        with open(os.path.join(dirname, fn), 'r') as f:
++            doc = yaml.load(f, Loader=yaml.SafeLoader)
+             if doc.get('example', False):
+                 continue
+             if doc.get('unimplemented', False):
+@@ -551,8 +564,7 @@
+ 
+             opt_defs[doc['define']] = doc
+ 
+-    keys = opt_defs.keys()
+-    keys.sort()
++    keys = sorted(opt_defs.keys())
+     for k in keys:
+         opt_defs_list.append(opt_defs[k])
+ 
+@@ -564,14 +576,13 @@
+         for tag in doc.get('tags', []):
+             use_tags[tag] = True
+ 
+-    use_tags_list = use_tags.keys()
+-    use_tags_list.sort()
++    use_tags_list = sorted(use_tags.keys())
+ 
+ def scan_tags_meta(filename):
+     global tags_meta
+ 
+-    with open(filename, 'rb') as f:
+-        tags_meta = yaml.load(f)
++    with open(filename, 'r') as f:
++        tags_meta = yaml.load(f, Loader=yaml.SafeLoader)
+ 
+ def scan_helper_snippets(dirname):  # DUK_F_xxx snippets
+     global helper_snippets
+@@ -694,8 +705,8 @@
+         return '%d' % x
+ 
+ def cstr_encode(x):
+-    if isinstance(x, unicode):
+-        x = x.encode('utf-8')
++    if isinstance(x, bytes):
++        x = x.decode('utf-8')
+     if not isinstance(x, str):
+         raise Exception('invalid input: %r' % x)
+ 
+@@ -746,7 +757,7 @@
+             dname = doc['define']
+             desc = doc.get('description', None)
+ 
+-            if handled.has_key(dname):
++            if (dname in handled):
+                 raise Exception('define handled twice, should not happen: %r' % dname)
+             handled[dname] = True
+ 
+@@ -773,7 +784,7 @@
+ 
+     for doc in opt_list:
+         dname = doc['define']
+-        if not handled.has_key(dname):
++        if not (dname in handled):
+             raise Exception('unhandled define (maybe missing from tags list?): %r' % dname)
+ 
+     ret.empty()
+@@ -792,9 +803,9 @@
+     # overridden by a more specific one).
+     forced_opts = {}
+     for val in opts.force_options_yaml:
+-        doc = yaml.load(StringIO(val))
++        doc = yaml.load(StringIO(val), Loader=yaml.SafeLoader)
+         for k in doc.keys():
+-            if use_defs.has_key(k):
++            if (k in use_defs):
+                 pass  # key is known
+             else:
+                 logger.warning('option override key %s not defined in metadata, ignoring' % k)
+@@ -832,10 +843,10 @@
+         ret.line('#define ' + defname + ' ' + defval)
+         active_opts[defname] = True
+     elif isinstance(defval, dict):
+-        if defval.has_key('verbatim'):
++        if ('verbatim' in defval):
+             # verbatim text for the entire line
+             ret.line(defval['verbatim'])
+-        elif defval.has_key('string'):
++        elif ('string' in defval):
+             # C string value
+             ret.line('#define ' + defname + ' ' + cstr_encode(defval['string']))
+         else:
+@@ -979,9 +990,9 @@
+     # strongly recommended that the option is provided.
+     forced_opts = get_forced_options(opts)
+     for doc in use_defs_list:
+-        if doc.get('warn_if_missing', False) and not forced_opts.has_key(doc['define']):
++        if doc.get('warn_if_missing', False) and not (doc['define'] in forced_opts):
+             # Awkward handling for DUK_USE_CPP_EXCEPTIONS + DUK_USE_FATAL_HANDLER.
+-            if doc['define'] == 'DUK_USE_FATAL_HANDLER' and forced_opts.has_key('DUK_USE_CPP_EXCEPTIONS'):
++            if doc['define'] == 'DUK_USE_FATAL_HANDLER' and ('DUK_USE_CPP_EXCEPTIONS' in forced_opts):
+                 pass  # DUK_USE_FATAL_HANDLER not critical with DUK_USE_CPP_EXCEPTIONS
+             else:
+                 logger.warning('Recommended config option ' + doc['define'] + ' not provided')
+@@ -994,14 +1005,14 @@
+     active_opts = {}
+ 
+     platforms = None
+-    with open(os.path.join(meta_dir, 'platforms.yaml'), 'rb') as f:
+-        platforms = yaml.load(f)
++    with open(os.path.join(meta_dir, 'platforms.yaml'), 'r') as f:
++        platforms = yaml.load(f, Loader=yaml.SafeLoader)
+     architectures = None
+-    with open(os.path.join(meta_dir, 'architectures.yaml'), 'rb') as f:
+-        architectures = yaml.load(f)
++    with open(os.path.join(meta_dir, 'architectures.yaml'), 'r') as f:
++        architectures = yaml.load(f, Loader=yaml.SafeLoader)
+     compilers = None
+-    with open(os.path.join(meta_dir, 'compilers.yaml'), 'rb') as f:
+-        compilers = yaml.load(f)
++    with open(os.path.join(meta_dir, 'compilers.yaml'), 'r') as f:
++        compilers = yaml.load(f, Loader=yaml.SafeLoader)
+ 
+     # XXX: indicate feature option support, sanity checks enabled, etc
+     # in general summary of options, perhaps genconfig command line?
+@@ -1257,10 +1268,10 @@
+                             unused=not opts.omit_unused_config_options):
+         defname = doc['define']
+ 
+-        if not forced_opts.has_key(defname):
++        if not (defname in forced_opts):
+             continue
+ 
+-        if not doc.has_key('default'):
++        if not ('default' in doc):
+             raise Exception('config option %s is missing default value' % defname)
+ 
+         if first_forced:
+@@ -1268,7 +1279,7 @@
+             first_forced = False
+ 
+         undef_done = False
+-        if tmp.provides.has_key(defname):
++        if (defname in tmp.provides):
+             ret.line('#undef ' + defname)
+             undef_done = True
+ 
+@@ -1286,7 +1297,7 @@
+     for doc in get_use_defs(removed=False):
+         need[doc['define']] = True
+     for k in tmp.provides.keys():
+-        if need.has_key(k):
++        if (k in need):
+             del need[k]
+     need_keys = sorted(need.keys())
+ 
+@@ -1344,7 +1355,7 @@
+ # config metadata.  Also warn about non-removed config options that are
+ # not found in the source.
+ def validate_config_options_in_source(fn):
+-    with open(fn, 'rb') as f:
++    with open(fn, 'r') as f:
+         doc = json.loads(f.read())
+ 
+     defs_used = {}
+@@ -1362,8 +1373,8 @@
+             pass
+ 
+     for meta in use_defs_list:
+-        if not defs_used.has_key(meta['define']):
+-            if not meta.has_key('removed'):
++        if not (meta['define'] in defs_used):
++            if not ('removed' in meta):
+                 logger.debug('config option %r not found in source code' % meta['define'])
+ 
+ #
+@@ -1379,7 +1390,7 @@
+         force_options_yaml.append(value)
+     def add_force_option_file(option, opt, value, parser):
+         # XXX: check that YAML parses
+-        with open(value, 'rb') as f:
++        with open(value, 'r') as f:
+             force_options_yaml.append(f.read())
+     def add_force_option_define(option, opt, value, parser):
+         defname, eq, defval = value.partition('=')
+@@ -1404,7 +1415,7 @@
+     def add_fixup_header_line(option, opt, value, parser):
+         fixup_header_lines.append(value)
+     def add_fixup_header_file(option, opt, value, parser):
+-        with open(value, 'rb') as f:
++        with open(value, 'r') as f:
+             for line in f:
+                 if line[-1] == '\n':
+                     line = line[:-1]
+@@ -1516,11 +1527,11 @@
+             desc.append('dll mode')
+         logger.info('Creating duk_config.h: ' + ', '.join(desc))
+         result, active_opts = generate_duk_config_header(opts, meta_dir)
+-        with open(opts.output, 'wb') as f:
++        with open(opts.output, 'w') as f:
+             f.write(result)
+         logger.debug('Wrote duk_config.h to ' + str(opts.output))
+         if opts.output_active_options is not None:
+-            with open(opts.output_active_options, 'wb') as f:
++            with open(opts.output_active_options, 'w') as f:
+                 f.write(json.dumps(active_opts, indent=4))
+             logger.debug('Wrote active options JSON metadata to ' + str(opts.output_active_options))
+     elif cmd == 'feature-documentation':
+@@ -1528,7 +1539,7 @@
+     elif cmd == 'config-documentation':
+         logger.info('Creating config option documentation')
+         result = generate_config_option_documentation(opts)
+-        with open(opts.output, 'wb') as f:
++        with open(opts.output, 'w') as f:
+             f.write(result)
+         logger.debug('Wrote config option documentation to ' + str(opts.output))
+     else:
+

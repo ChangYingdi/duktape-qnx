@@ -1,0 +1,21 @@
+*** test_encode (duk_safe_call)
+json encode: {"foo":123,"bar":"quux"}
+top after: 2
+==> rc=0, result='undefined'
+*** test_encode_apidoc (duk_safe_call)
+JSON encoded: {"meaningOfLife":42}
+top after: 0
+==> rc=0, result='undefined'
+*** test_decode (duk_safe_call)
+json decode, result.foo=bar
+top after: 3
+==> rc=0, result='undefined'
+*** test_decode_apidoc (duk_safe_call)
+JSON decoded meaningOfLife is: 42
+top after: 0
+==> rc=0, result='undefined'
+*** test_decode_error (duk_safe_call)
+ret: 1
+SyntaxError: invalid json (at offset N)
+top after: 0
+==> rc=0, result='undefined'

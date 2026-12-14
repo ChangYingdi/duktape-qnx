@@ -1,0 +1,20 @@
+PASS     test-base64
+PASS     test-buffer-to-string
+PASS     test-buffer-zeroed
+PASS     test-call-method
+PASS     test-call
+PASS     test-check-type
+PASS     test-compile-string
+PASS     test-compile
+PASS     test-concat
+PASS     test-def-prop
+PASS     test-error
+PASS     test-eval
+PASS     test-get-int
+PASS     test-get-now
+PASS     test-get-number
+PASS     test-get-prop
+PASS     test-get-string
+PASS     test-json
+PASS     test-pcall
+apitests result: 19 passed, 0 failed, 0 missing (of 19)

@@ -1,0 +1,10 @@
+# Duktape config overrides for QNX 8.0 / x86_64 / qcc (GCC 12.2).
+#
+# Passed to upstream tools/configure.py via --option-file.
+# Round 1 intentionally has NO overrides: start from the upstream QNX
+# platform defaults (platform_qnx.h.in) so every deviation we add later
+# is a deliberate, documented porting decision (see BUILDLOG.md).
+#
+# The empty mapping below is required: a comment-only file parses to
+# None and upstream genconfig.py does not guard against that.
+{}

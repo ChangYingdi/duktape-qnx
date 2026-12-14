@@ -1,0 +1,455 @@
+--- a/tools/genbuiltins.py
++++ b/tools/genbuiltins.py
+@@ -20,6 +20,20 @@
+ 
+ import logging
+ import sys
++
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
+ logging.basicConfig(level=logging.INFO, stream=sys.stdout, format='%(name)-21s %(levelname)-7s %(message)s')
+ logger = logging.getLogger('genbuiltins.py')
+ logger.setLevel(logging.INFO)
+@@ -241,11 +255,11 @@
+ 
+ # Merge a user YAML file into current metadata.
+ def metadata_merge_user_objects(meta, user_meta):
+-    if user_meta.has_key('add_objects'):
++    if ('add_objects' in user_meta):
+         raise Exception('"add_objects" removed, use "objects" with "add: True"')
+-    if user_meta.has_key('replace_objects'):
++    if ('replace_objects' in user_meta):
+         raise Exception('"replace_objects" removed, use "objects" with "replace: True"')
+-    if user_meta.has_key('modify_objects'):
++    if ('modify_objects' in user_meta):
+         raise Exception('"modify_objects" removed, use "objects" with "modify: True"')
+ 
+     for o in user_meta.get('objects', []):
+@@ -345,7 +359,7 @@
+ def metadata_normalize_nargs_length(meta):
+     # Default 'nargs' from 'length' for top level function objects.
+     for o in meta['objects']:
+-        if o.has_key('nargs'):
++        if ('nargs' in o):
+             continue
+         if not o.get('callable', False):
+             continue
+@@ -356,7 +370,7 @@
+             assert(isinstance(p['value'], int))
+             o['nargs'] = p['value']
+             break
+-        assert(o.has_key('nargs'))
++        assert(('nargs' in o))
+ 
+     # Default 'nargs' from 'length' for function property shorthand.
+     for o in meta['objects']:
+@@ -364,10 +378,10 @@
+             if not (isinstance(p['value'], dict) and p['value']['type'] == 'function'):
+                 continue
+             pval = p['value']
+-            if not pval.has_key('length'):
++            if not ('length' in pval):
+                 logger.debug('Default length for function shorthand: %r' % p)
+                 pval['length'] = 0
+-            if not pval.has_key('nargs'):
++            if not ('nargs' in pval):
+                 logger.debug('Default nargs for function shorthand: %r' % p)
+                 pval['nargs'] = pval['length']
+ 
+@@ -455,7 +469,7 @@
+     def decodeGetterShorthand(key, funprop):
+         assert(funprop['value']['type'] == 'accessor')
+         val = funprop['value']
+-        if not val.has_key('getter'):
++        if not ('getter' in val):
+             return None
+         return addAccessor(funprop,
+                            val['getter_magic'],
+@@ -467,7 +481,7 @@
+     def decodeSetterShorthand(key, funprop):
+         assert(funprop['value']['type'] == 'accessor')
+         val = funprop['value']
+-        if not val.has_key('setter'):
++        if not ('setter' in val):
+             return None
+         return addAccessor(funprop,
+                            val['setter_magic'],
+@@ -517,7 +531,7 @@
+     def clonePropShared(prop):
+         res = {}
+         for k in [ 'key', 'attributes', 'auto_lightfunc' ]:
+-            if prop.has_key(k):
++            if (k in prop):
+                 res[k] = prop[k]
+         return res
+ 
+@@ -539,7 +553,7 @@
+                 prop['value'] = { 'type': 'object', 'id': subfun['id'] }
+                 repl_props.append(prop)
+             elif isinstance(val['value'], dict) and val['value']['type'] == 'accessor' and \
+-                 (val['value'].has_key('getter') or val['value'].has_key('setter')):
++                 (('getter' in val['value']) or ('setter' in val['value'])):
+                 # Accessor normal and shorthand forms both use the type 'accessor',
+                 # but are differentiated by properties.
+                 sub_getter = decodeGetterShorthand(val['key'], val)
+@@ -671,7 +685,7 @@
+     objlist = []
+     for o in meta['objects']:
+         keep = o.get('bidx_used', False)
+-        if o.has_key('native') and not o.has_key('bidx'):
++        if ('native' in o) and not ('bidx' in o):
+             # Handled inline by run-time init code
+             pass
+         else:
+@@ -704,7 +718,7 @@
+                 logger.debug('Add missing string: %r' % key)
+                 meta['strings'].append({ 'str': key, '_auto_add_ref': True })
+                 strs_have[key] = True
+-            if prop.has_key('value') and isinstance(prop['value'], (str, unicode)):
++            if ('value' in prop) and isinstance(prop['value'], (str, unicode)):
+                 val = unicode_to_bytes(prop['value'])  # should already be, just in case
+                 if not strs_have.get(val):
+                     logger.debug('Add missing string: %r' % val)
+@@ -754,7 +768,7 @@
+                 reasons.append('no-auto-lightfunc')
+ 
+             # lf_len comes from actual property table (after normalization)
+-            if targ.has_key('magic'):
++            if ('magic' in targ):
+                 try:
+                     # Magic values which resolve to 'bidx' indices cannot
+                     # be resolved here yet, because the bidx map is not
+@@ -762,7 +776,7 @@
+                     # for now.  In practice this doesn't matter.
+                     lf_magic = resolve_magic(targ.get('magic'), {})  # empty map is a "fake" bidx map
+                     logger.debug('resolved magic ok -> %r' % lf_magic)
+-                except Exception, e:
++                except Exception as e:
+                     logger.debug('Failed to resolve magic for %r: %r' % (p['key'], e))
+                     reasons.append('magic-resolve-failed')
+                     lf_magic = 0xffffffff  # dummy, will be out of bounds
+@@ -824,7 +838,7 @@
+             reachable[obj_id] = True
+ 
+         for o in meta['objects']:
+-            if not reachable.has_key(o['id']):
++            if not (o['id'] in reachable):
+                 continue
+             _markId(o.get('internal_prototype', None))
+             for p in o['properties']:
+@@ -850,7 +864,7 @@
+     while deleted:
+         deleted = False
+         for i,o in enumerate(meta['objects']):
+-            if not reachable.has_key(o['id']):
++            if not (o['id'] in reachable):
+                 logger.debug('object %s not reachable, dropping' % o['id'])
+                 meta['objects'].pop(i)
+                 deleted = True
+@@ -867,7 +881,7 @@
+     for s in strlist:
+         v = s['str']
+ 
+-        if special_defs.has_key(v):
++        if (v in special_defs):
+             s['define'] = 'DUK_STRIDX_' + special_defs[v]
+             continue
+ 
+@@ -894,7 +908,7 @@
+ 
+     # strings whose define is referenced
+     for s in strlist:
+-        if s.has_key('define') and defs_needed.has_key(s['define']):
++        if ('define' in s) and (s['define'] in defs_needed):
+             s['stridx_used'] = True
+             defs_found[s['define']] = True
+ 
+@@ -909,7 +923,7 @@
+     defs_found['DUK_STRIDX_END_RESERVED'] = True
+     defs_found['DUK_STRIDX_TO_TOK'] = True
+     for k in sorted(defs_needed.keys()):
+-        if not defs_found.has_key(k):
++        if not (k in defs_found):
+             raise Exception('source code needs define %s not provided by strings' % repr(k))
+ 
+ # Merge duplicate strings in string metadata.
+@@ -926,7 +940,7 @@
+         prev = str_map.get(s['str'])
+         if prev is not None:
+             for k in s.keys():
+-                if prev.has_key(k) and prev[k] != s[k]:
++                if (k in prev) and prev[k] != s[k]:
+                     raise Exception('fail to merge string entry, conflicting keys: %r <-> %r' % (prev, s))
+                 prev[k] = s[k]
+         else:
+@@ -971,7 +985,7 @@
+         keywords.append(str_index[s])
+         kw_index[s] = True
+     for idx,s in enumerate(tmp_strs):
+-        if not kw_index.has_key(s['str']):
++        if not (s['str'] in kw_index):
+             strs.append(s)
+ 
+     # Sort the strings by category number; within category keep
+@@ -1001,7 +1015,7 @@
+     def sortCmp(a,b):
+         return cmp( (getCat(a),a['_idx']), (getCat(b),b['_idx']) )
+ 
+-    strs.sort(cmp=sortCmp)
++    strs.sort(key=functools.cmp_to_key(sortCmp))
+ 
+     for idx,s in enumerate(strs):
+         # Remove temporary _idx properties
+@@ -1025,9 +1039,9 @@
+ def load_metadata(opts, rom=False, build_info=None, active_opts=None):
+     # Load built-in strings and objects.
+     with open(opts.strings_metadata, 'rb') as f:
+-        strings_metadata = recursive_strings_to_bytes(yaml.load(f))
++        strings_metadata = recursive_strings_to_bytes(yaml.load(f, Loader=yaml.SafeLoader))
+     with open(opts.objects_metadata, 'rb') as f:
+-        objects_metadata = recursive_strings_to_bytes(yaml.load(f))
++        objects_metadata = recursive_strings_to_bytes(yaml.load(f, Loader=yaml.SafeLoader))
+ 
+     # Merge strings and objects metadata as simple top level key merge.
+     meta = {}
+@@ -1041,7 +1055,7 @@
+     for fn in opts.builtin_files:
+         logger.debug('Merging user builtin metadata file %s' % fn)
+         with open(fn, 'rb') as f:
+-            user_meta = recursive_strings_to_bytes(yaml.load(f))
++            user_meta = recursive_strings_to_bytes(yaml.load(f, Loader=yaml.SafeLoader))
+         metadata_merge_user_objects(meta, user_meta)
+ 
+     # Remove disabled objects and properties.  Also remove objects and
+@@ -1114,7 +1128,7 @@
+         for fn in opts.builtin_files:
+             # XXX: awkward second pass
+             with open(fn, 'rb') as f:
+-                user_meta = recursive_strings_to_bytes(yaml.load(f))
++                user_meta = recursive_strings_to_bytes(yaml.load(f, Loader=yaml.SafeLoader))
+                 metadata_normalize_missing_strings(meta, user_meta)
+         metadata_normalize_missing_strings(meta, {})  # in case no files
+ 
+@@ -1203,7 +1217,7 @@
+         assert(meta['_objid_to_bidx'][o['id']] == meta['_objid_to_idx'][o['id']])
+         meta['_bidx_to_objid'][i] = o['id']
+         meta['_bidx_to_object'][i] = o
+-    if meta.has_key('objects_ram_toplevel'):
++    if ('objects_ram_toplevel' in meta):
+         for i,o in enumerate(meta['objects_ram_toplevel']):
+             meta['_objid_to_ramidx'][o['id']] = i
+ 
+@@ -1333,7 +1347,7 @@
+     if not isinstance(elem, dict):
+         raise Exception('invalid magic: %r' % elem)
+ 
+-    assert(elem.has_key('type'))
++    assert(('type' in elem))
+     if elem['type'] == 'bidx':
+         # Maps to thr->builtins[].
+         v = elem['id']
+@@ -1702,7 +1716,7 @@
+         if bi.get('varargs', False):
+             be.bits(1, 1)  # flag: non-default nargs
+             be.bits(NARGS_VARARGS_MARKER, NARGS_BITS)
+-        elif bi.has_key('nargs') and bi['nargs'] != length:
++        elif ('nargs' in bi) and bi['nargs'] != length:
+             be.bits(1, 1)  # flag: non-default nargs
+             be.bits(bi['nargs'], NARGS_BITS)
+         else:
+@@ -1713,7 +1727,7 @@
+         # (have [[Call]]) but not all are constructable (have
+         # [[Construct]]).  Flag that.
+ 
+-        assert(bi.has_key('callable'))
++        assert(('callable' in bi))
+         assert(bi['callable'] == True)
+ 
+         assert(prop_name is not None)
+@@ -1763,7 +1777,7 @@
+     props = [x for x in bi['properties']]  # clone
+ 
+     # internal prototype: not an actual property so not in property list
+-    if bi.has_key('internal_prototype'):
++    if ('internal_prototype' in bi):
+         _bidx_or_none(bi['internal_prototype'])
+     else:
+         _bidx_or_none(None)
+@@ -1811,8 +1825,8 @@
+     for prop in props:
+         if isinstance(prop['value'], dict) and \
+            prop['value']['type'] == 'object' and \
+-           metadata_lookup_object(meta, prop['value']['id']).has_key('native') and \
+-           not metadata_lookup_object(meta, prop['value']['id']).has_key('bidx'):
++           ('native' in metadata_lookup_object(meta, prop['value']['id'])) and \
++           not ('bidx' in metadata_lookup_object(meta, prop['value']['id'])):
+             functions.append(prop)
+         else:
+             values.append(prop)
+@@ -1882,7 +1896,7 @@
+                 # because bits/char is too low.
+                 val = val.encode('utf-8')
+ 
+-            if string_to_stridx.has_key(val):
++            if (val in string_to_stridx):
+                 # String value is in built-in string table -> encode
+                 # using a string index.  This saves some space,
+                 # especially for the 'name' property of errors
+@@ -1906,12 +1920,12 @@
+                 setter_natfun = None
+                 getter_magic = 0
+                 setter_magic = 0
+-                if val.has_key('getter_id'):
++                if ('getter_id' in val):
+                     getter_fn = metadata_lookup_object(meta, val['getter_id'])
+                     getter_natfun = getter_fn['native']
+                     assert(getter_fn['nargs'] == 0)
+                     getter_magic = getter_fn['magic']
+-                if val.has_key('setter_id'):
++                if ('setter_id' in val):
+                     setter_fn = metadata_lookup_object(meta, val['setter_id'])
+                     setter_natfun = setter_fn['native']
+                     assert(setter_fn['nargs'] == 1)
+@@ -1953,7 +1967,7 @@
+         if funobj.get('varargs', False):
+             be.bits(1, 1)  # flag: non-default nargs
+             be.bits(NARGS_VARARGS_MARKER, NARGS_BITS)
+-        elif funobj.has_key('nargs') and funobj['nargs'] != length:
++        elif ('nargs' in funobj) and funobj['nargs'] != length:
+             be.bits(1, 1)  # flag: non-default nargs
+             be.bits(funobj['nargs'], NARGS_BITS)
+         else:
+@@ -1989,21 +2003,21 @@
+     native_funcs.append(None)  # natidx 0 is reserved for NULL
+ 
+     for o in meta['objects']:
+-        if o.has_key('native'):
++        if ('native' in o):
+             native_funcs_found[o['native']] = True
+         for v in o['properties']:
+             val = v['value']
+             if isinstance(val, dict):
+                 if val['type'] == 'accessor':
+-                    if val.has_key('getter_id'):
++                    if ('getter_id' in val):
+                         getter = metadata_lookup_object(meta, val['getter_id'])
+                         native_funcs_found[getter['native']] = True
+-                    if val.has_key('setter_id'):
++                    if ('setter_id' in val):
+                         setter = metadata_lookup_object(meta, val['setter_id'])
+                         native_funcs_found[setter['native']] = True
+                 if val['type'] == 'object':
+                     target = metadata_lookup_object(meta, val['id'])
+-                    if target.has_key('native'):
++                    if ('native' in target):
+                         native_funcs_found[target['native']] = True
+                 if val['type'] == 'lightfunc':
+                     # No lightfunc support for RAM initializer now.
+@@ -2187,17 +2201,17 @@
+         elif v['type'] == 'accessor':
+             getter_ref = 'NULL'
+             setter_ref = 'NULL'
+-            if v.has_key('getter_id'):
++            if ('getter_id' in v):
+                 getter_object = metadata_lookup_object(meta, v['getter_id'])
+                 getter_ref = '&%s' % bi_obj_map[getter_object['id']]
+-            if v.has_key('setter_id'):
++            if ('setter_id' in v):
+                 setter_object = metadata_lookup_object(meta, v['setter_id'])
+                 setter_ref = '&%s' % bi_obj_map[setter_object['id']]
+             init_type = 'duk_rom_tval_accessor'
+             init_lit = 'DUK__TVAL_ACCESSOR(%s, %s)' % (getter_ref, setter_ref)
+         elif v['type'] == 'lightfunc':
+             # Match DUK_LFUNC_FLAGS_PACK() in duk_tval.h.
+-            if v.has_key('length'):
++            if ('length' in v):
+                 assert(v['length'] >= 0 and v['length'] <= 15)
+                 lf_length = v['length']
+             else:
+@@ -2207,7 +2221,7 @@
+             else:
+                 assert(v['nargs'] >= 0 and v['nargs'] <= 14)
+                 lf_nargs = v['nargs']
+-            if v.has_key('magic'):
++            if ('magic' in v):
+                 assert(v['magic'] >= -0x80 and v['magic'] <= 0x7f)
+                 lf_magic = v['magic'] & 0xff
+             else:
+@@ -2322,7 +2336,7 @@
+     chain_lens = {}
+     for lst in romstr_hash:
+         chainlen = len(lst)
+-        if not chain_lens.has_key(chainlen):
++        if not (chainlen in chain_lens):
+             chain_lens[chainlen] = 0
+         chain_lens[chainlen] += 1
+     tmp = []
+@@ -2360,13 +2374,13 @@
+                 flags.append('DUK_HSTRING_FLAG_HIDDEN')
+             if v in [ 'eval', 'arguments' ]:
+                 flags.append('DUK_HSTRING_FLAG_EVAL_OR_ARGUMENTS')
+-            if reserved_words.has_key(v):
++            if (v in reserved_words):
+                 flags.append('DUK_HSTRING_FLAG_RESERVED_WORD')
+-            if strict_reserved_words.has_key(v):
++            if (v in strict_reserved_words):
+                 flags.append('DUK_HSTRING_FLAG_STRICT_RESERVED_WORD')
+ 
+             h_next = 'NULL'
+-            if romstr_next.has_key(v):
++            if (v in romstr_next):
+                 h_next = '&' + bi_str_map[romstr_next[v]]
+ 
+             tmp += 'DUK__STRINIT(%s,%d,%s,%s,%d,%d,%s),' % \
+@@ -2790,7 +2804,7 @@
+             props = '&duk_prop_%d' % idx
+         props_enc16 = compress_rom_ptr(props)
+ 
+-        if obj.has_key('internal_prototype'):
++        if ('internal_prototype' in obj):
+             iproto = '&%s' % bi_obj_map[obj['internal_prototype']]
+         else:
+             iproto = 'NULL'
+@@ -2805,7 +2819,7 @@
+             nativefunc = obj['native']
+             if obj.get('varargs', False):
+                 nargs = 'DUK_VARARGS'
+-            elif obj.has_key('nargs'):
++            elif ('nargs' in obj):
+                 nargs = '%d' % obj['nargs']
+             else:
+                 assert(False)  # 'nargs' should be defaulted from 'length' at metadata load
+@@ -2975,18 +2989,18 @@
+     emitted = {}  # To suppress duplicates
+     funclist = []
+     def _emit(fname):
+-        if not emitted.has_key(fname):
++        if not (fname in emitted):
+             emitted[fname] = True
+             funclist.append(fname)
+ 
+     for o in meta['objects']:
+-        if o.has_key('native'):
++        if ('native' in o):
+             _emit(o['native'])
+ 
+         for p in o['properties']:
+             v = p['value']
+             if isinstance(v, dict) and v['type'] == 'lightfunc':
+-                assert(v.has_key('native'))
++                assert(('native' in v))
+                 _emit(v['native'])
+                 logger.debug('Lightfunc function declaration: %r' % v['native'])
+ 
+

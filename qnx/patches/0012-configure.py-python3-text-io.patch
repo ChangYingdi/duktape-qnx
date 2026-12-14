@@ -1,0 +1,84 @@
+--- a/tools/configure.py
++++ b/tools/configure.py
+@@ -574,9 +577,9 @@
+             # excessively large commands.
+             for idx,i in enumerate(opts.force_options_yaml):
+                 tmpfn = os.path.join(tempdir, 'genconfig%d.yaml' % idx)
+-                with open(tmpfn, 'wb') as f:
++                with open(tmpfn, 'w') as f:
+                     f.write(i)
+-                with open(tmpfn, 'rb') as f:
++                with open(tmpfn, 'r') as f:
+                     logger.debug(f.read())
+                 res += [ '--option-file', tmpfn ]
+         for i in opts.fixup_header_lines:
+@@ -751,7 +754,7 @@
+             '--out-header', os.path.join(tempdir, 'duk_unicode_%s.h.tmp' % suffix),
+             '--table-name', 'duk_unicode_%s' % suffix
+         ])
+-        with open(os.path.join(tempdir, suffix + '.txt'), 'wb') as f:
++        with open(os.path.join(tempdir, suffix + '.txt'), 'w') as f:
+             f.write(res)
+ 
+     def extract_caseconv():
+@@ -767,7 +770,7 @@
+             '--table-name-lc', 'duk_unicode_caseconv_lc',
+             '--table-name-uc', 'duk_unicode_caseconv_uc'
+         ])
+-        with open(os.path.join(tempdir, 'caseconv.txt'), 'wb') as f:
++        with open(os.path.join(tempdir, 'caseconv.txt'), 'w') as f:
+             f.write(res)
+ 
+         logger.debug('- extract_caseconv canon lookup')
+@@ -781,7 +784,7 @@
+             '--out-header', os.path.join(tempdir, 'duk_unicode_re_canon_lookup.h.tmp'),
+             '--table-name-re-canon-lookup', 'duk_unicode_re_canon_lookup'
+         ])
+-        with open(os.path.join(tempdir, 'caseconv_re_canon_lookup.txt'), 'wb') as f:
++        with open(os.path.join(tempdir, 'caseconv_re_canon_lookup.txt'), 'w') as f:
+             f.write(res)
+ 
+         logger.debug('- extract_caseconv canon bitmap')
+@@ -795,7 +798,7 @@
+             '--out-header', os.path.join(tempdir, 'duk_unicode_re_canon_bitmap.h.tmp'),
+             '--table-name-re-canon-bitmap', 'duk_unicode_re_canon_bitmap'
+         ])
+-        with open(os.path.join(tempdir, 'caseconv_re_canon_bitmap.txt'), 'wb') as f:
++        with open(os.path.join(tempdir, 'caseconv_re_canon_bitmap.txt'), 'w') as f:
+             f.write(res)
+ 
+     # XXX: Now with configure.py part of the distributable, could generate
+@@ -893,12 +896,12 @@
+         res.append('/* LICENSE.txt */')
+         with open(license_file, 'rb') as f:
+             for line in f:
+-                res.append(line.strip())
++                res.append(line.strip().decode('utf-8'))
+         res.append('')
+         res.append('/* AUTHORS.rst */')
+         with open(authors_file, 'rb') as f:
+             for line in f:
+-                res.append(line.strip())
++                res.append(line.strip().decode('utf-8'))
+ 
+         return '\n'.join(res) + '\n'
+ 
+@@ -940,7 +943,7 @@
+         for fn in os.listdir(os.path.join(tempdir, 'src')):
+             copy_file(os.path.join(tempdir, 'src', fn), os.path.join(outdir, fn))
+     else:
+-        with open(os.path.join(tempdir, 'prologue.tmp'), 'wb') as f:
++        with open(os.path.join(tempdir, 'prologue.tmp'), 'w') as f:
+             f.write(create_source_prologue(os.path.join(tempdir, 'LICENSE.txt.tmp'), os.path.join(tempdir, 'AUTHORS.rst.tmp')))
+ 
+         cmd = [
+@@ -982,7 +985,7 @@
+             for k in tmp.keys():
+                 doc[k] = tmp[k]
+ 
+-    with open(os.path.join(outdir, 'duk_source_meta.json'), 'wb') as f:
++    with open(os.path.join(outdir, 'duk_source_meta.json'), 'w') as f:
+         f.write(json.dumps(doc, indent=4))
+ 
+     logger.debug('Configure finished successfully')
+

@@ -1,0 +1,208 @@
+*** test_value_only (duk_safe_call)
+top before: 4
+top after: 2
+"my_key" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+final top: 2
+==> rc=0, result='undefined'
+*** test_value_redefine (duk_safe_call)
+top before: 4
+top after: 2
+"my_key" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+top before: 4
+top after: 2
+"my_key" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+top before: 4
+==> rc=1, result='TypeError: not configurable'
+*** test_value_attr_combinations (duk_safe_call)
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+top before: 3
+top after: 1
+"my_key_0" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:true,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+"my_key_3" {value:123,writable:true,enumerable:true,configurable:false} no-getter no-setter
+"my_key_4" {value:123,writable:false,enumerable:false,configurable:true} no-getter no-setter
+"my_key_5" {value:123,writable:true,enumerable:false,configurable:true} no-getter no-setter
+"my_key_6" {value:123,writable:false,enumerable:true,configurable:true} no-getter no-setter
+"my_key_7" {value:123,writable:true,enumerable:true,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_value_attr_presence (duk_safe_call)
+"my_key_1" {value:123,writable:true,enumerable:true,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:321,writable:false,enumerable:false,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:321,writable:true,enumerable:false,configurable:true} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_2" {value:321,writable:true,enumerable:true,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_setget_only (duk_safe_call)
+"my_key_1" {get:{_func:true},set:undefined,enumerable:false,configurable:false} getter no-setter
+"my_key_1" {get:{_func:true},set:undefined,enumerable:false,configurable:false} getter no-setter
+"my_key_2" {get:undefined,set:{_func:true},enumerable:false,configurable:true} no-getter setter
+"my_key_1" {get:{_func:true},set:undefined,enumerable:false,configurable:false} getter no-setter
+"my_key_2" {get:undefined,set:{_func:true},enumerable:false,configurable:true} no-getter setter
+"my_key_3" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} getter setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_value_and_setget (duk_safe_call)
+==> rc=1, result='TypeError: invalid descriptor'
+*** test_writable_and_set (duk_safe_call)
+==> rc=1, result='TypeError: invalid descriptor'
+*** test_setget_undefined (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} getter setter
+"my_key_1" {get:undefined,set:{_func:true},enumerable:false,configurable:true} no-getter setter
+"my_key_1" {get:undefined,set:undefined,enumerable:false,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_getter_nonobject (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} getter setter
+==> rc=1, result='TypeError: unexpected type'
+*** test_setter_nonobject (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} getter setter
+==> rc=1, result='TypeError: unexpected type'
+*** test_getter_noncallable (duk_safe_call)
+==> rc=1, result='TypeError: not callable'
+*** test_setter_noncallable (duk_safe_call)
+==> rc=1, result='TypeError: not callable'
+*** test_setget_lightfunc (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:true} func func
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_nonextensible (duk_safe_call)
+==> rc=1, result='TypeError: not extensible'
+*** test_force_nonextensible (duk_safe_call)
+"my_key_1" {value:321,writable:false,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_configurable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_configurable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:true} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_enumerable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_enumerable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:false,enumerable:true,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_writable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_writable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:123,writable:true,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_value (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_value (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {value:321,writable:false,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_getter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_getter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} getter func
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_set_setter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+==> rc=1, result='TypeError: not configurable'
+*** test_force_set_setter (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_data2accessor (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_data2accessor (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:true,configurable:false} getter setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_accessor2data (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+==> rc=1, result='TypeError: not configurable'
+*** test_force_accessor2data (duk_safe_call)
+"my_key_1" {get:{_func:true},set:{_func:true},enumerable:false,configurable:false} func func
+"my_key_1" {value:321,writable:true,enumerable:false,configurable:false} no-getter no-setter
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_array_smaller (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:true,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_array_smaller (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:true,enumerable:false,configurable:false} no-getter no-setter
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:1,writable:true,enumerable:false,configurable:false} no-getter no-setter
+json: ["foo"]
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_array_smaller_nonwritablelength (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:false,enumerable:false,configurable:false} no-getter no-setter
+==> rc=1, result='TypeError: not configurable'
+*** test_force_array_smaller_nonwritablelength (duk_safe_call)
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"1" {value:"bar",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"2" {value:"quux",writable:true,enumerable:true,configurable:false} no-getter no-setter
+"3" {value:"baz",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:4,writable:false,enumerable:false,configurable:false} no-getter no-setter
+"0" {value:"foo",writable:true,enumerable:true,configurable:true} no-getter no-setter
+"length" {value:1,writable:false,enumerable:false,configurable:false} no-getter no-setter
+json: ["foo"]
+final top: 1
+==> rc=0, result='undefined'
+*** test_fail_nondeletable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+my_key_1 present: 1
+==> rc=1, result='TypeError: not configurable'
+*** test_force_nondeletable (duk_safe_call)
+"my_key_1" {value:123,writable:false,enumerable:false,configurable:false} no-getter no-setter
+my_key_1 present: 1
+my_key_1 present: 0
+final top: 1
+==> rc=0, result='undefined'
+*** test_key_coercion (duk_safe_call)
+json result: {"123":"integer key"}
+final top: 1
+==> rc=0, result='undefined'

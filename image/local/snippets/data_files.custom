@@ -1,0 +1,25 @@
+# local/snippets/data_files.custom
+# Duktape phase-2 API test core subset in the data partition.
+# Guest path: /data/usr/local/lib/duktape/apitests (the IFS carries a
+# symlink /usr/local/lib/duktape/apitests pointing here).
+
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/run-apitests.sh=/path/to/duktape-qnx/qnx/tests-api/run-apitests.sh
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-base64=/path/to/duktape-qnx/build/apitests/test-base64
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-buffer-to-string=/path/to/duktape-qnx/build/apitests/test-buffer-to-string
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-buffer-zeroed=/path/to/duktape-qnx/build/apitests/test-buffer-zeroed
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-call=/path/to/duktape-qnx/build/apitests/test-call
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-call-method=/path/to/duktape-qnx/build/apitests/test-call-method
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-check-type=/path/to/duktape-qnx/build/apitests/test-check-type
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-compile=/path/to/duktape-qnx/build/apitests/test-compile
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-compile-string=/path/to/duktape-qnx/build/apitests/test-compile-string
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-concat=/path/to/duktape-qnx/build/apitests/test-concat
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-def-prop=/path/to/duktape-qnx/build/apitests/test-def-prop
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-error=/path/to/duktape-qnx/build/apitests/test-error
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-eval=/path/to/duktape-qnx/build/apitests/test-eval
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-get-int=/path/to/duktape-qnx/build/apitests/test-get-int
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-get-now=/path/to/duktape-qnx/build/apitests/test-get-now
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-get-number=/path/to/duktape-qnx/build/apitests/test-get-number
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-get-prop=/path/to/duktape-qnx/build/apitests/test-get-prop
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-get-string=/path/to/duktape-qnx/build/apitests/test-get-string
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-json=/path/to/duktape-qnx/build/apitests/test-json
+[uid=0 gid=0 perms=755] usr/local/lib/duktape/apitests/test-pcall=/path/to/duktape-qnx/build/apitests/test-pcall

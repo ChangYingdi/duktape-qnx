@@ -1,0 +1,22 @@
+# Build outputs
+/build/
+
+# Extracted upstream tree: reproduced from the pinned tarball in vendor/
+# (build.sh extracts it on demand); only the tarball itself is tracked.
+/vendor/duktape-2.7.0/
+
+# configure.py regenerates these combined sources from vendor/ on every build;
+# only duk_config.h (the actual port artifact) is tracked in qnx/generated/.
+/qnx/generated/duktape.c
+/qnx/generated/duktape.h
+/qnx/generated/duk_source_meta.json
+
+# mkqnximage outputs (rebuildable from image/local/ + the staged payload)
+/image/output/
+
+# Per-machine QEMU image keys/credentials: generated locally by mkqnximage,
+# NEVER publish (private keys + shadow). Fresh clone regenerates its own.
+/image/local/misc_files/qtd_private_key.pem
+/image/local/misc_files/qtd_public_key.pem
+/image/local/misc_files/shadow
+/image/local/misc_files/ssh_host_*

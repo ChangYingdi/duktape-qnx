@@ -1,0 +1,23 @@
+*** test_program (duk_safe_call)
+program
+program result: 123.000000
+final top: 0
+==> rc=0, result='undefined'
+*** test_eval (duk_safe_call)
+eval result: 5.000000
+final top: 0
+==> rc=0, result='undefined'
+*** test_function (duk_safe_call)
+function result: 11.000000
+final top: 0
+==> rc=0, result='undefined'
+*** test_syntax_error (duk_safe_call)
+compile result: SyntaxError: invalid object literal (line 3, end of input) (rc=1)
+final top: 0
+==> rc=0, result='undefined'
+*** test_constructable_and_name (duk_safe_call)
+hello
+function
+is object: 1
+final top: 1
+==> rc=0, result='undefined'

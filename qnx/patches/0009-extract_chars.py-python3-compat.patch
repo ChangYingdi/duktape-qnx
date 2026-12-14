@@ -1,0 +1,92 @@
+--- a/tools/extract_chars.py
++++ b/tools/extract_chars.py
+@@ -22,10 +22,24 @@
+ 
+ import dukutil
+ 
++# --- Python 3 compatibility shim (QNX port patch; upstream 2.7.0 tools target Python 2) ---
++try:
++    unicode
++except NameError:
++    unicode = str
++    long = int
++    xrange = range
++    unichr = chr
++    def cmp(a, b):
++        return (a > b) - (a < b)
++import functools
++# --- end Python 3 compatibility shim ---
++
++
+ def read_unicode_data(unidata, catsinc, catsexc, filterfunc):
+     "Read UnicodeData.txt, including lines matching catsinc unless excluded by catsexc or filterfunc."
+     res = []
+-    f = open(unidata, 'rb')
++    f = open(unidata, 'r')
+ 
+     def filter_none(cp):
+         return True
+@@ -49,7 +63,7 @@
+             continue
+ 
+         category = parts[2]
+-        if exclude_cat_exact.has_key(category):
++        if (category in exclude_cat_exact):
+             continue  # quick reject
+ 
+         rejected = False
+@@ -60,7 +74,7 @@
+         if rejected:
+             continue
+ 
+-        if include_cat_exact.has_key(category):
++        if (category in include_cat_exact):
+             res.append(line)
+             continue
+ 
+@@ -82,7 +96,7 @@
+         n2 = long(t2[0], 16)
+         return cmp(n1, n2)
+ 
+-    res.sort(cmp=mycmp)
++    res.sort(key=functools.cmp_to_key(mycmp))
+ 
+     return res
+ 
+@@ -131,7 +145,7 @@
+         y = cp / width
+         x = cp % width
+ 
+-        if m.has_key(long(cp)):
++        if (long(cp) in m):
+             im.putpixel((x,y), black)
+         else:
+             im.putpixel((x,y), white)
+@@ -303,8 +317,8 @@
+     if opts.exclude_categories != 'NONE':
+         catsexc = opts.exclude_categories.split(',')
+ 
+-    print 'CATSEXC: %s' % repr(catsexc)
+-    print 'CATSINC: %s' % repr(catsinc)
++    print('CATSEXC: %s' % repr(catsexc))
++    print('CATSINC: %s' % repr(catsinc))
+ 
+     # pseudocategories
+     filter_ascii = ('ASCII' in catsexc)
+@@ -350,12 +364,12 @@
+     #matchtable2 = generate_match_table2(ranges)
+     matchtable3, freq = generate_match_table3(ranges)
+     #print 'match table: %s' % repr(matchtable3)
+-    print 'match table length: %d bytes' % len(matchtable3)
+-    print 'encoding freq:'
++    print('match table length: %d bytes' % len(matchtable3))
++    print('encoding freq:')
+     for i in xrange(len(freq)):
+         if freq[i] == 0:
+             continue
+-        print '  %6d: %d' % (i, freq[i])
++        print('  %6d: %d' % (i, freq[i]))
+ 
+     print('')
+     print('MATCH C TABLE -> file %s' % repr(opts.out_header))
+

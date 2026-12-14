@@ -1,0 +1,11 @@
+--- a/tools/configure.py
++++ b/tools/configure.py
+@@ -148,7 +151,7 @@
+ # DUK_VERSION is grepped from duktape.h.in: it is needed for the
+ # public API and we want to avoid defining it in two places.
+ def get_duk_version(apiheader_filename):
+-    r = re.compile(r'^#define\s+DUK_VERSION\s+(.*?)L?\s*$')
++    r = re.compile(rb'^#define\s+DUK_VERSION\s+(.*?)L?\s*$')
+     with open(apiheader_filename, 'rb') as f:
+         for line in f:
+             m = r.match(line)
